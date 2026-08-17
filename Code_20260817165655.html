@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>井潇琳 - 人工智能训练师/数据标注工程师</title>
+<style>
+:root {
+  --primary: #4f46e5;
+  --primary-light: #818cf8;
+  --accent: #06b6d4;
+  --bg: #f8fafc;
+  --bg-card: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --shadow: 0 4px 20px rgba(0,0,0,0.06);
+  --radius: 12px;
+  --transition: 200ms ease;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #818cf8;
+    --primary-light: #a5b4fc;
+    --accent: #22d3ee;
+    --bg: #0f172a;
+    --bg-card: #1e293b;
+    --text: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border: #334155;
+    --shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  scroll-behavior: smooth;
+}
+@media print {
+  body { background: white; color: black; }
+  .no-print { display: none !important; }
+  section { page-break-inside: avoid; }
+}
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+/* Nav */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: color-mix(in srgb, var(--bg-card) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+nav .logo { font-weight: 700; font-size: 1.1rem; color: var(--primary); }
+nav ul { display: flex; gap: 20px; list-style: none; }
+nav ul li a { font-size: 0.9rem; color: var(--text-secondary); }
+nav ul li a:hover { color: var(--primary); }
+.nav-actions { display: flex; gap: 8px; }
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  transition: var(--transition);
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: white;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-outline:hover { background: var(--bg-card); }
+
+/* Hero */
+.hero {
+  padding: 140px 0 60px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 8%, var(--bg)), var(--bg));
+}
+.hero h1 { font-size: 2.8rem; font-weight: 800; margin-bottom: 12px; }
+.hero h1 span { color: var(--primary); }
+.hero p { color: var(--text-secondary); max-width: 600px; margin-bottom: 24px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+.badge {
+  padding: 6px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Sections */
+section { padding: 60px 0; }
+.section-title {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-bottom: 32px;
+  position: relative;
+}
+.section-title::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -8px;
+  width: 50px; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 2px;
+}
+
+/* Highlights */
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.highlight-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.highlight-card:hover { transform: translateY(-4px); }
+.highlight-card h3 { font-size: 2rem; color: var(--primary); margin-bottom: 8px; }
+.highlight-card p { color: var(--text-secondary); font-size: 0.95rem; }
+
+/* Tabs */
+.tabs { margin-top: 20px; }
+.tab-list {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.tab-btn[aria-selected="true"] {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 200ms ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Timeline */
+.timeline { border-left: 2px solid var(--border); padding-left: 20px; }
+.timeline-item { margin-bottom: 28px; }
+.timeline-item h4 { font-weight: 600; margin-bottom: 4px; }
+.timeline-item .meta { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 8px; }
+.timeline-item ul { padding-left: 18px; color: var(--text-secondary); font-size: 0.95rem; }
+
+/* Project cards */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+.project-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  transition: var(--transition);
+}
+.project-card:hover { transform: translateY(-4px); }
+.project-card h4 { margin-bottom: 8px; }
+.project-card .tech { font-size: 0.8rem; color: var(--accent); margin-bottom: 12px; }
+.project-card p { font-size: 0.9rem; color: var(--text-secondary); }
+
+/* Skills */
+.skill-group { margin-bottom: 32px; }
+.skill-group h4 { margin-bottom: 16px; font-size: 1rem; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+.skill-tag {
+  padding: 8px 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--bg-card)), var(--bg-card));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.85rem;
+}
+
+/* Education & Cert */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+.info-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.info-card h4 { margin-bottom: 8px; }
+.info-card .meta { color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 12px; }
+.info-card ul { padding-left: 18px; font-size: 0.9rem; color: var(--text-secondary); }
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Back to top */
+#backToTop {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: var(--transition);
+  z-index: 50;
+}
+#backToTop.show { opacity: 1; pointer-events: auto; }
+#backToTop:hover { transform: translateY(-2px); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 2rem; }
+  nav ul { display: none; }
+}
+</style>
+</head>
+<body>
+<nav class="no-print">
+  <div class="logo">井潇琳</div>
+  <ul>
+    <li><a href="#hero">首页</a></li>
+    <li><a href="#highlights">亮点</a></li>
+    <li><a href="#experience">经历</a></li>
+    <li><a href="#projects">项目</a></li>
+    <li><a href="#skills">技能</a></li>
+    <li><a href="#education">教育</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-outline" onclick="toggleTheme()" aria-label="切换深浅色模式">🌓</button>
+    <button class="btn-primary" onclick="window.print()" aria-label="打印简历">🖨 打印</button>
+  </div>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="container">
+    <h1>你好，我是 <span>井潇琳</span></h1>
+    <p>山东航空学院财务管理本科在读，计划双修计算机科学与技术。持有达摩院人工智能训练师初/高级双证书，具备智能客服意图识别、标注体系搭建与BadCase归因分析能力，擅长数据标注质检与流程优化。</p>
+    <div class="badges" id="badges"></div>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="copyEmail()" aria-label="复制邮箱">📧 复制邮箱</button>
+      <button class="btn-outline" onclick="location.href='tel:19315708862'" aria-label="拨打电话">📞 19315708862</button>
+    </div>
+  </div>
+</section>
+
+<section id="highlights">
+  <div class="container">
+    <h2 class="section-title">亮点成果</h2>
+    <div class="highlights" id="highlights"></div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="container">
+    <h2 class="section-title">实践经历</h2>
+    <div class="tabs" id="expTabs">
+      <div class="tab-list" role="tablist"></div>
+      <div class="tab-panels"></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="container">
+    <h2 class="section-title">项目经历</h2>
+    <div class="project-grid" id="projectsGrid"></div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="container">
+    <h2 class="section-title">技能矩阵</h2>
+    <div id="skillsContainer"></div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="container">
+    <h2 class="section-title">教育与证书</h2>
+    <div class="card-grid" id="eduCertGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 井潇琳 · 最后更新：2026年8月</p>
+</footer>
+
+<button id="backToTop" class="no-print" onclick="scrollToTop()" aria-label="返回顶部">↑</button>
+
+<script>
+/* ====== 简历数据 ====== */
+const resume = {
+  name: "井潇琳",
+  phone: "19315708862",
+  email: ["19315708862", "163.com"],
+  title: "人工智能训练师 / 数据标注工程师 / AI产品运营（实习）",
+  summary: "财务管理本科在读，计划双修计算机科学与技术。持有达摩院人工智能训练师初/高级双证书，熟悉智能客服意图识别、标注体系搭建与BadCase归因分析，具备数据标注质检与流程优化经验。",
+  badges: ["人工智能训练师(高级)", "数据标注", "Python", "SQL", "Excel", "流程优化"],
+  highlights: [
+    { value: "双认证", desc: "达摩院人工智能训练师初/高级认证" },
+    { value: "50h+", desc: "社区/校园志愿服务时长" },
+    { value: "20%", desc: "信息登记流程效率提升" },
+    { value: "16份", desc: "活动反馈问卷数据整理" }
+  ],
+  experience: [
+    {
+      tab: "实践",
+      title: "智能客服标注与模型优化实践",
+      org: "达摩院智能客服培训项目",
+      time: "2026.07 – 2026.08",
+      items: [
+        "参与达摩院人工智能训练师初/高级系统培训，以优异成绩通过考核，掌握语义标注、对话管理、情绪识别等核心模块",
+        "在志愿服务中优化信息登记流程，将单人次办理时间缩短约20%",
+        "协助完成16份活动反馈问卷的录入与初步统计分析，为活动改进提供数据参考"
+      ]
+    }
+  ],
+  projects: [
+    {
+      name: "智能客服标注体系实践",
+      tech: "语义标注 · 对话流程设计 · BadCase归因",
+      desc: "基于达摩院培训内容，实践智能客服意图识别与标注体系搭建，完成多轮对话标注与质量抽检。"
+    }
+  ],
+  skills: {
+    "AI与数据": ["人工智能训练师双证书", "意图识别", "标注体系搭建", "BadCase归因", "质量抽检"],
+    "编程与工具": ["Python", "SQL", "Excel(透视表/VLOOKUP)", "标注平台操作"],
+    "其他能力": ["钢琴十级(优秀)", "专注力与细节敏感度", "流程优化"]
+  },
+  education: {
+    school: "山东航空学院",
+    major: "财务管理（本科在读）",
+    minor: "计算机科学与技术（计划双修）",
+    time: "2026.09 – 2030.06",
+    courses: ["会计学原理", "中级财务会计", "成本管理", "统计学", "数据结构(辅修)", "Python程序设计(辅修)", "数据库原理(辅修)"]
+  },
+  certificates: [
+    "人工智能训练师(高级) – 达摩院机器智能技术事业部 | 2026.08",
+    "人工智能训练师(初级) – 达摩院机器智能技术事业部 | 2026.08",
+    "钢琴十级证书(优秀) – 山东省艺术考级 | 2022.10",
+    "优秀志愿者 – 共青团东平高级中学委员会 | 2024.04",
+    "“一带一路”十周年主题活动荣誉证书 – 丰农进出口有限公司 | 2024.01"
+  ]
+};
+
+/* ====== 渲染函数 ====== */
+function renderBadges() {
+  const el = document.getElementById("badges");
+  el.innerHTML = resume.badges.map(b => `<span class="badge">${b}</span>`).join("");
+}
+
+function renderHighlights() {
+  const el = document.getElementById("highlights");
+  el.innerHTML = resume.highlights.map(h => `
+    <div class="highlight-card">
+      <h3>${h.value}</h3>
+      <p>${h.desc}</p>
+    </div>
+  `).join("");
+}
+
+function renderTabs() {
+  const tabsEl = document.getElementById("expTabs");
+  const list = tabsEl.querySelector(".tab-list");
+  const panels = tabsEl.querySelector(".tab-panels");
+  resume.experience.forEach((exp, i) => {
+    const btn = document.createElement("button");
+    btn.className = "tab-btn";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    btn.textContent = exp.tab;
+    btn.onclick = () => switchTab(i);
+    list.appendChild(btn);
+
+    const panel = document.createElement("div");
+    panel.className = "tab-panel timeline" + (i === 0 ? " active" : "");
+    panel.setAttribute("role", "tabpanel");
+    panel.innerHTML = `
+      <div class="timeline-item">
+        <h4>${exp.title}</h4>
+        <div class="meta">${exp.org} · ${exp.time}</div>
+        <ul>${exp.items.map(i => `<li>${i}</li>`).join("")}</ul>
+      </div>
+    `;
+    panels.appendChild(panel);
+  });
+}
+
+function switchTab(index) {
+  document.querySelectorAll(".tab-btn").forEach((btn, i) => {
+    btn.setAttribute("aria-selected", i === index);
+  });
+  document.querySelectorAll(".tab-panel").forEach((panel, i) => {
+    panel.classList.toggle("active", i === index);
+  });
+}
+
+function renderProjects() {
+  const el = document.getElementById("projectsGrid");
+  el.innerHTML = resume.projects.map(p => `
+    <div class="project-card">
+      <h4>${p.name}</h4>
+      <div class="tech">${p.tech}</div>
+      <p>${p.desc}</p>
+    </div>
+  `).join("");
+}
+
+function renderSkills() {
+  const el = document.getElementById("skillsContainer");
+  el.innerHTML = Object.entries(resume.skills).map(([group, items]) => `
+    <div class="skill-group">
+      <h4>${group}</h4>
+      <div class="skill-tags">
+        ${items.map(i => `<span class="skill-tag">${i}</span>`).join("")}
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderEduCert() {
+  const el = document.getElementById("eduCertGrid");
+  el.innerHTML = `
+    <div class="info-card">
+      <h4>${resume.education.school}</h4>
+      <div class="meta">${resume.education.major} · ${resume.education.time}</div>
+      <p>计划双修：${resume.education.minor}</p>
+      <ul>${resume.education.courses.map(c => `<li>${c}</li>`).join("")}</ul>
+    </div>
+    <div class="info-card">
+      <h4>获奖与证书</h4>
+      <ul>${resume.certificates.map(c => `<li>${c}</li>`).join("")}</ul>
+    </div>
+  `;
+}
+
+/* ====== 交互 ====== */
+function copyEmail() {
+  const email = resume.email.join("@");
+  navigator.clipboard.writeText(email).then(() => {
+    alert("邮箱已复制到剪贴板：" + email);
+  });
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = getComputedStyle(root).getPropertyValue("--bg").trim();
+  if (current.includes("15") || current.includes("0f172a")) {
+    root.style.setProperty("--bg", "#f8fafc");
+    root.style.setProperty("--bg-card", "#ffffff");
+    root.style.setProperty("--text", "#1e293b");
+    root.style.setProperty("--text-secondary", "#64748b");
+    root.style.setProperty("--border", "#e2e8f0");
+  } else {
+    root.style.setProperty("--bg", "#0f172a");
+    root.style.setProperty("--bg-card", "#1e293b");
+    root.style.setProperty("--text", "#f1f5f9");
+    root.style.setProperty("--text-secondary", "#94a3b8");
+    root.style.setProperty("--border", "#334155");
+  }
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+window.addEventListener("scroll", () => {
+  document.getElementById("backToTop").classList.toggle("show", window.scrollY > 400);
+});
+
+/* ====== 初始化 ====== */
+renderBadges();
+renderHighlights();
+renderTabs();
+renderProjects();
+renderSkills();
+renderEduCert();
+</script>
+</body>
+</html>
